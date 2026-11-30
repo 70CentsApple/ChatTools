@@ -3,6 +3,16 @@ modmenu.descriptionTranslation.chattools: It has gr8 functions 4 peeps 2 meow
 key:
   chattools:
     texts:
+      config:
+        reload: '§6[Chatz Stuffz] Got da settings from da file again!'
+        get: '§6[Chatz Stuffz] "%s§6" sez %s'
+        set:
+          .: '§a[Chatz Stuffz] Set "%s§a" to %s'
+          warning: '§6[Chatz Stuffz] Heads up! I dunno a setting called "%s§6".'
+          unsupported: '§c[Chatz Stuffz] Can''t change "%s§c", kitteh.'
+          saved: '§a[Chatz Stuffz] Saved da settings!'
+        toggle:
+          error: '§c[Chatz Stuffz] I dunno a setting called "%s§c".'
       RestoreMessagesSplitLine: '§7==== Old Memory ====§r'
       filterPlaceholder:
         .: '§7==== [filtered] ====§r'
@@ -10,6 +20,11 @@ key:
       welcomeMessage: New to Chatz Stuffz? Smash me!
       toast.title: 'Meowing from Meowcraft:'
       actionbar.title: §a§lwuts in your chat?
+      CircuitBreaker:
+        exceed:
+          Toast: '§6[Chatz Stuffz] Too many toasties! Over %s§6 a second, so toasties iz off.'
+          NickHider: '§6[Chatz Stuffz] Too many name swaps! Over %s§6 a second, so Hide-Yo-Name iz off.'
+          OverrideChatColor: '§6[Chatz Stuffz] Too many color swaps! Over %s§6 a second, so da color swapper iz off.'
       repeat:
         failure:
           empty: §6§lya didnt purr
@@ -24,13 +39,17 @@ key:
       copy:
         launch: click 2 start da menu o' copy
         title: menu o' copy
+        copyTextComponent: Copy da text bit (raw JSON)
         copyObjectData: original data
         copyRaw: copy uncooked
         copyWithColorCodeEscaped: color codes r turned into '&'
         copyWithNoColorCode: No color code
         copyUnixTimestamp: unix time
         copyTimestamp: timezstampz
+        jumpTo: Hop to dat meow
         cancel: take me back
+        additionalInfo:
+          notViaChatPipeline: §7§oDis meow skipped da usual chat route. Mebbe a mod on ur machine said it.
       ChatHistoryNavigator:
         title: chat history searching...
         placeholder: here we go!
@@ -46,6 +65,9 @@ key:
             '@Tooltip': |-
               match with regular expressions.
               like, '\d' will match any digit character (0-9)
+          SUBSCRIBED:
+            .: Meow Alerts
+            '@Tooltip': Meows dat caught da Meowifyer's eye.
       PreviewClickEvents:
         overall: "§6Events:"
         insertion: "§c- §rShift + Click Insertion: %s"
@@ -55,8 +77,10 @@ key:
           openFile: "§c - §rTo File: %s"
           runCommand: "§c - §rSay: %s"
           suggestCommand: "§c - §rSuggest meow: %s"
+          showDialog: '§c - §rOpen da dialog: %s'
           changePage: "§c - §rTo Page: %s"
           copyToClipboard: "§c - §rCopy 2 meowboard: %s"
+          custom: '§c - §rCustom network packet: %s'
       'on': Chatz Stuffz on
       'off': Now its off
       requireReload: 'dont forget 2 reload by meowing:''/chattools config reload'''
@@ -65,6 +89,14 @@ key:
     gui:
       title: Chatz Stuffz Configurashunz
       title@Lite: Chatz Stuffz Configurashunz - Lite
+      missingConfigLib: Grab one of dese mods so ya can tweak Chatz Stuffz.
+      pressAnyKey: Press any key or boop a mouse button…
+      currentKey: Da key right meow
+      pressEscToCancel: Hit Esc to back out
+      editRules: Tweak da rules
+      addNew: Add new
+      items: '%s thingz'
+      editCommands: Tweak da commandz
     category:
       general: Just Stuffz
       notifier: Meowifyer
@@ -73,6 +105,7 @@ key:
       bubble: Bubbly Chat
       responder: Auto-Meow
       filter: Meow-meow Filter
+      customJoinMessage: Hello Meows
       translator: Meow Transl8r
     general:
       FAQ:
@@ -82,6 +115,18 @@ key:
         Enabled:
           .: Turn On Chatz Toolz
           '@Tooltip': Like, flip the switch for all da meow magic.
+      CircuitBreaker:
+        .: Overload Switch
+        '@Tooltip': Pick how many requests a thing can handle in one second.
+        ToastThreshold:
+          .: Toasty Limit
+          '@Tooltip': If toasty requests go over dis many in one second, toasties take a nap.
+        NickHiderThreshold:
+          .: Hide-Yo-Name Limit
+          '@Tooltip': If name swap requests go over dis many in one second, Hide-Yo-Name takes a nap.
+        OverrideChatColorThreshold:
+          .: Chat Color Swap Limit
+          '@Tooltip': If color swap requests go over dis many in one second, da color swapper takes a nap.
       Timestamp:
         .: Timez Stampz
         '@Tooltip': Puts what time it iz before messages, yo.
@@ -109,6 +154,21 @@ key:
         SplitLineEnabled:
           .: Make A Line Thingy
           '@Tooltip': Puts a line in da chat when ya switchin' places, ya know.
+      ExclusiveActionbar:
+        .: Action Bar All 4 Me
+        '@Tooltip': Chatz Stuffz gets its own spot for action bar meows, away from da usual bar.
+        Enabled:
+          .: Gimme My Own Action Bar
+          '@Tooltip': Show da Chatz Stuffz action bar meows in their own spot.
+        XOffset:
+          .: Sideways Nudge
+          '@Tooltip': Move da special action bar left or right by dis much.
+        YOffset:
+          .: Up 'n' Down Nudge
+          '@Tooltip': Move da special action bar up or down by dis much.
+        Size:
+          .: Text Size
+          '@Tooltip': How big da letters look on ur special action bar.
       NickHider:
         .: Hide-Yo-Name
         '@Tooltip': Makes your name somethin' else, but just for you, secret stuff.
@@ -118,10 +178,32 @@ key:
         Nickname:
           .: New Sneaky Name
           '@Tooltip': "Whatcha wanna be called, secret-agent style.\n& -> Colorz Thingy\n\\& -> &"
+        CacheSize:
+          .: Name Swap Stash Size
+          '@Tooltip': How many name swaps da kitteh can keep for later.
+      ChatCompactor:
+        .: Squish Repeat Meows
+        '@Tooltip': Pile matching meows onto one line to save room.
+        Enabled:
+          .: Turn On Meow Squishin'
+          '@Tooltip': Squish repeat meows together.
+        UseStrict:
+          .: Be Extra Picky
+          '@Tooltip': Squish meows only if da raw text data matches exactly.
+        MaxOccurrence:
+          .: Biggest Meow Count
+          '@Tooltip': |-
+            Each squished repeat adds one to da count.
+            When da count hits dis limit, it stops growin'.
       ChatHistoryNavigator:
+        .: Chat History Search
+        '@Tooltip': Hit Ctrl + F in chat to find an old meow.
         Enabled:
           .: chat history searching...
           '@Tooltip': "Ctrl + F -> look 4 somethin' in chat"
+        ShowTimestampsEnabled:
+          .: Show Timezstampz
+          '@Tooltip': Stick a timezstamp in front of each search hit.
       PreviewClickEvents:
         Enabled:
           .: peek click events
@@ -129,6 +211,42 @@ key:
       MaxHistoryLength:
         .: Most Words Remembered
         '@Tooltip': "How many old meows you can peep at. (Minecraft usual is 100)"
+      IncreaseChatFieldMaxLength:
+        .: Uncap Da Chat Box
+        '@Tooltip': |-
+          Change how many characters fit in da chat box.
+          (Meowcraft normally allows 256.)
+
+          Meows over 256 characters might do weird stuff.
+      HideChatHistoryInF1Mode:
+        .: Hide Old Meows in F1 Mode
+        '@Tooltip': |-
+          Bring back MC-130244 when ya open chat in F1 mode.
+          §6(Needs Minecraft 1.20.5 or newer)§r
+      OverrideChatColor:
+        .: Swap Chat Colorz §6(Experimental)
+        '@Tooltip': |-
+          Turn da letters in chat meows white.
+
+          §6Experimental: if a meow can't be changed, ya see da original.
+          Too many meows at once can make da game crawl!
+        Enabled:
+          .: Turn On Da Color Swapper
+          '@Tooltip': Make da color swapper change da colorz in chat.
+      UseSendPacketsForSendingMessages:
+        .: Send Meows 'n' Commands in Packets
+        '@Tooltip': |-
+          When on, Chatz Stuffz sends meows 'n' commands straight to da server in packets.
+          When off, it acts like ya sent 'em through da chat box.
+          §6(Needs Minecraft 1.19 or newer)§r
+      DisableTextObfuscation:
+        Enabled:
+          .: Stop Da Scrambly Text
+          '@Tooltip': Show da original letters instead of da ever-changing jumble.
+      ChatAnimation:
+        Enabled:
+          .: Make Da Meows Slide
+          '@Tooltip': New meows slide in from da left while da older ones drift up.
     translator:
       .: Meow Transl8r
       Enabled:
@@ -173,6 +291,26 @@ key:
         to:
           .: To Language
           '@Tooltip': Target language! Like 'en' 4 English—check Baidu's lang list, bro!
+      MicrosoftFree:
+        .: Free Microsoft Transl8r (MICROSOFT_FREE)
+        '@Tooltip': Borrow da web transl8r dat Edge uses.
+        from:
+          .: From Language (from)
+          '@Tooltip': Leave it blank to let Microsoft sniff out da language. Check Microsoft's lang list, yo.
+        to:
+          .: To Language (to)
+          '@Tooltip': Pick a code from Microsoft's lang list, like en for English.
+      GoogleFree:
+        .: Free Google Transl8r (GOOGLE_FREE)
+        '@Tooltip': |-
+          Use da Google Translate web page to transl8 ur meows.
+          Sometimes Google spots da bot and da transl8r takes a nap.
+        sl:
+          .: From Language (sl)
+          '@Tooltip': Use auto to sniff out da language. Check Google's lang list, yo.
+        tl:
+          .: To Language (tl)
+          '@Tooltip': Pick a code from Google's lang list, like en for English.
     notifier:
       Toast:
         .: System Toasty Stuff
@@ -207,6 +345,12 @@ key:
         Pitch:
           .: Sound High or Low
           '@Tooltip': Make it squeaky or deep, your call.
+        PlaySoundFromCameraPositionEnabled:
+          .: Play Noisez at Da Camera
+          '@Tooltip': |-
+            When off, da noise comes from ur player and gets quieter if da camera wanders off.
+
+            When on, da noise comes from da camera instead.
       Actionbar:
         .: Action Thingy
         '@Tooltip': "Shows stuff in da action bar.\nOnly for da special meows, tho."
@@ -225,6 +369,9 @@ key:
         OverwriteEnabled:
           .: Do Da Overwrite
           '@Tooltip': "Choosy to redo da whole message.\nIt's like, poof, new stuff."
+        InsertBeforeTimestamps:
+          .: Shiny Bitz Before Timezstampz
+          '@Tooltip': Choose if da shiny bit goes before or after da timezstamp.
       IgnoreMyMessageEnabled:
         .: Ignore Ma Own Meows
         '@Tooltip': Choosy if ya wanna skip your own meows or not.
@@ -267,11 +414,29 @@ key:
       Enabled:
         .: Make Words Fancy
         '@Tooltip': "Lets ya fancy up your meows your way.\nChoosy if da fancy thing should work or just chill."
+      DisableThreshold:
+        .: Fancy Talk Length Limit
+        '@Tooltip': If da fancied-up meow gets longer than dis, skip da fancy stuff for dat meow.
+      PreparsePlaceholdersEnabled:
+        .: Fill In Da Placeholders First
+        '@Tooltip': Fill in da placeholders once before dressin' up ur meow.
       List:
         .: 'Rules §6(Current Server: %s §6)§r'
         '@Tooltip': "Sets da rules for fancy talk.\nTop stuff is boss, yo."
         '@New': New Thing
         '@Display': '§e[ %s§e ]§r %s'
+        Address:
+          .: Where It's At
+          '@Tooltip': |-
+            Da session ID dis rule matches.
+            RegEx helps, yo.
+        Formatter:
+          .: Fancy Text
+          '@Tooltip': |-
+            Da pattern for dressin' up ur meow.
+            {text} -> Da original meow
+            <gradient> -> Color fade (see da FAQ)
+            For more variables 'n' functions, peek at da function list in da FAQ.
       DisableOnMatchList:
         .: No-Fancy List
         '@Tooltip': "If stuff here matches your meows,\nwe just don't do fancy, keepin' it simple."
@@ -282,6 +447,11 @@ key:
       RepeatKeyModifier:
         .: Fancy Key for Repeating
         '@Tooltip': Gotta hit this too, to make the echo happen.
+      ReviewLastMessageWithUpArrowOnly:
+        .: Up Arrow Brings Back Ma Last Meow
+        '@Tooltip': |-
+          When on, just hit Up to bring back ur last meow.
+          When off, Up only does dat when da chat box has focus.
       Macro:
         Enabled:
           .: Do Da Command Thing
@@ -324,6 +494,14 @@ key:
       YOffset:
         .: Bubble Height
         '@Tooltip': How high or low the bubble floats.
+      HideIfInvisibleEnabled:
+        .: Hide Invisible Kittehs' Bubbles
+        '@Tooltip': Hide da bubble when da kitteh doin' da talking is invisible.
+      MaxLineWidth:
+        .: Biggest Bubble Line
+        '@Tooltip': |-
+          How wide a line in da bubble can get.
+          Each unit iz 2 pixels (mebbe?).
       List:
         .: 'Rules §6(Current Server: %s §6)§r'
         '@Tooltip': "Sets da rules for bubbles.\nTop stuff is boss, yo."
@@ -335,6 +513,14 @@ key:
         Pattern:
           .: Catchy Thing
           '@Tooltip': "Catches names and split chat in bubbles.\nRegEx is da way, yo.\nShould have two groups:\n  §6<name>§r: Da Name\n  §6<message>§r: What They Said"
+        Partial:
+          .: Match Part of Da Name
+          '@Tooltip': Sniff out a player's name inside da text caught by §6<name>§r.
+        Profile:
+          .: Use Da Real Profile Name
+          '@Tooltip': |-
+            Look for da name on da player's profile instead of their display nickname.
+            Works for partial matches and Just In Case.
         Fallback:
           .: Just In Case
           '@Tooltip': "If on, when we see a name in da message,\nwe bubble it up anyway, even if it's not fitting da rule.\nNote: Bubble words stay same, no change."
@@ -342,6 +528,14 @@ key:
       Enabled:
         .: Auto Meow Back
         '@Tooltip': "Automagically meows back at specific stuff.\nChoosy if it should or just nap."
+      MinAwaitTimeInMilliseconds:
+        .: Shortest Wait Between Auto-Meows (ms)
+        '@Tooltip': |-
+          Leave at least dis many milliseconds between auto-meow requests.
+          Keeps da kitteh from meowin' back too fast.
+      RespondToFilteredMessages:
+        .: Meow Back at Filtered Stuff
+        '@Tooltip': Try to meow back even if da filter catches dat meow.
       List:
         .: 'Rules §6(Current Server: %s §6)§r'
         '@Tooltip': "Sets da rules for auto-meowing.\nTop stuff is boss, meows once only."
@@ -396,3 +590,26 @@ key:
           defines whether the incoming meow is GOOD or BAD,
           the BAD meow will be filtered.
           RegEx makes it cooler...
+    customJoinMessage:
+      Enabled:
+        .: Turn On Hello Meows
+        '@Tooltip': Meow hello when ya join a server dat matches a rule.
+      List:
+        .: 'Rules §6(Current Server: %s §6)§r'
+        '@Tooltip': Set da rules for what to meow when ya join a server.
+        '@New': New Thing
+        '@Display': '§e[ %s§e ] [Skip Fancy Talk: %s§e] [%s§rms§e]§r %s'
+        Address:
+          .: Where It's At
+          '@Tooltip': |-
+            Da session ID dis rule matches.
+            RegEx helps, yo.
+        Message:
+          .: Da Meow
+          '@Tooltip': What to meow when da rule matches.
+        DelayInMilliseconds:
+          .: Wait Time (ms)
+          '@Tooltip': How many milliseconds to wait before sending ur hello meow.
+        ForceDisableFormatter:
+          .: Turn Off Fancy Talk
+          '@Tooltip': Skip da fancy talk just for dis hello meow.

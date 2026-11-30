@@ -3,6 +3,16 @@ modmenu.descriptionTranslation.chattools: 一個提供了許多容易上手的�
 key:
   chattools:
     texts:
+      config:
+        reload: '§6[Chat Tools] 已從檔案重新載入設定'
+        get: '§6[Chat Tools] 讀取到「%s§6」的值為 %s'
+        set:
+          .: '§a[Chat Tools] 已將「%s§a」的值設為 %s'
+          warning: '§6[Chat Tools] 警告：Chat Tools 未定義設定鍵「%s§6」'
+          unsupported: '§c[Chat Tools] 錯誤：無法修改設定鍵「%s§c」'
+          saved: '§a[Chat Tools] 已儲存設定'
+        toggle:
+          error: '§c[Chat Tools] 錯誤：Chat Tools 未定義設定鍵「%s§c」'
       RestoreMessagesSplitLine: '§7==== 儲存的聊天記錄 ====§r'
       filterPlaceholder:
         .: '§7==== [已過濾] ====§r'
@@ -10,6 +20,11 @@ key:
       welcomeMessage: 第一次使用 Chat Tools ？點擊這裡查看常見問題解答！
       toast.title: 來自 Minecraft 的關注資訊
       actionbar.title: §a§l聊天欄中有您關注的資訊
+      CircuitBreaker:
+        exceed:
+          Toast: '§6[Chat Tools] 後台通知請求超過每秒 %s§6 次，已自動停用後台通知'
+          NickHider: '§6[Chat Tools] 隱藏暱稱的請求超過每秒 %s§6 次，已自動停用隱藏暱稱'
+          OverrideChatColor: '§6[Chat Tools] 覆寫聊天顏色的請求超過每秒 %s§6 次，已自動停用顏色覆寫'
       repeat:
         failure:
           empty: §6§l復讀失敗：不存在上一條訊息
@@ -24,13 +39,17 @@ key:
       copy:
         launch: 點擊打開複製菜單。
         title: 複製菜單
+        copyTextComponent: 複製文字組件（原始 JSON 文字）
         copyObjectData: 複製對象數據
         copyRaw: 複製源文字
         copyWithColorCodeEscaped: 複製顏色代碼轉義後文字
         copyWithNoColorCode: 複製無顏色代碼文字
         copyUnixTimestamp: 複製 Unix 時間戳
         copyTimestamp: 複製時間戳文字
+        jumpTo: 跳至訊息
         cancel: 取消
+        additionalInfo:
+          notViaChatPipeline: §7§o這則訊息未經過標準聊天流程，可能來自本機模組。
       ChatHistoryNavigator:
         title: 聊天搜尋
         placeholder: 輸入以搜尋…
@@ -44,6 +63,9 @@ key:
           REGEX:
             .: 正則表達式
             '@Tooltip': 使用正則表達式
+          SUBSCRIBED:
+            .: 聊天提醒
+            '@Tooltip': 顯示符合聊天提醒規則的訊息。
       PreviewClickEvents:
         overall: §6文字組件互動資訊：
         insertion: §c- §rShift + 單擊填入文字：%s
@@ -53,8 +75,10 @@ key:
           openFile: §c - §r打開文件：%s
           runCommand: §c - §r執行指令：%s
           suggestCommand: §c - §r填入文字：%s
+          showDialog: §c - §r開啟對話方塊：%s
           changePage: §c - §r翻頁：%s
           copyToClipboard: §c - §r複製到剪切板：%s
+          custom: §c - §r自訂網路封包：%s
       'on': 啟用 Chat Tools [聊天工具箱]
       'off': 停用 Chat Tools [聊天工具箱]
       requireReload: 請在更改後執行指令 §6/chattools config reload§r 以應用更改
@@ -79,6 +103,7 @@ key:
       bubble: 聊天氣泡
       responder: 自動響應
       filter: 聊天過濾
+      customJoinMessage: 加入伺服器時的訊息
       translator: 翻譯器
     general:
       FAQ:
@@ -88,6 +113,18 @@ key:
         Enabled:
           .: 啟用 Chat Tools [聊天工具箱]
           '@Tooltip': 切換整個模組的開關。
+      CircuitBreaker:
+        .: 過載保護
+        '@Tooltip': 設定各項功能觸發過載保護的門檻。
+        ToastThreshold:
+          .: 後台通知的過載門檻
+          '@Tooltip': 若一秒內的通知請求超過此數量，將停用後台通知。
+        NickHiderThreshold:
+          .: 隱藏暱稱的過載門檻
+          '@Tooltip': 若一秒內隱藏暱稱的請求超過此數量，將停用隱藏暱稱。
+        OverrideChatColorThreshold:
+          .: 覆寫聊天顏色的過載門檻
+          '@Tooltip': 若一秒內覆寫聊天顏色的請求超過此數量，將停用聊天顏色覆寫。
       Timestamp:
         .: 時間戳
         '@Tooltip': 在訊息前插入時間戳。
@@ -121,6 +158,21 @@ key:
         SplitLineEnabled:
           .: 啟用分割線
           '@Tooltip': 如果開啟，切換會話時會在聊天中加入分割線。
+      ExclusiveActionbar:
+        .: 獨立動作欄
+        '@Tooltip': 將 Chat Tools 的動作欄文字獨立顯示，與原版動作欄分開。
+        Enabled:
+          .: 啟用獨立動作欄
+          '@Tooltip': 使用獨立動作欄顯示 Chat Tools 的動作欄文字。
+        XOffset:
+          .: X 軸偏移量
+          '@Tooltip': 調整獨立動作欄的水平位置。
+        YOffset:
+          .: Y 軸偏移量
+          '@Tooltip': 調整獨立動作欄的垂直位置。
+        Size:
+          .: 大小
+          '@Tooltip': 調整獨立動作欄的文字大小。
       NickHider:
         .: 隱藏暱稱
         '@Tooltip': 在用戶端層面替換你的名字。
@@ -133,10 +185,32 @@ key:
             用於替換的新暱稱。
             & -> 顏色代碼前綴
             \& -> &
+        CacheSize:
+          .: 快取數量上限
+          '@Tooltip': 可快取的暱稱替換結果數量上限。
+      ChatCompactor:
+        .: 聊天壓縮
+        '@Tooltip': 將重複的聊天訊息合併顯示。
+        Enabled:
+          .: 啟用聊天壓縮
+          '@Tooltip': 設定是否合併重複的聊天訊息。
+        UseStrict:
+          .: 啟用嚴格模式
+          '@Tooltip': 只有原始文字資料完全相同的訊息才會合併。
+        MaxOccurrence:
+          .: 計數上限
+          '@Tooltip': |-
+            每合併一則重複訊息，計數就會增加 1。
+            達到上限後就不再增加。
       ChatHistoryNavigator:
+        .: 聊天搜尋
+        '@Tooltip': 在聊天欄中按下 Ctrl + F 搜尋聊天記錄。
         Enabled:
           .: 啟用聊天搜尋
           '@Tooltip': 在聊天欄中按下 Ctrl + F 搜尋聊天歷史記錄。
+        ShowTimestampsEnabled:
+          .: 顯示時間戳
+          '@Tooltip': 在每筆搜尋結果前顯示時間戳。
       PreviewClickEvents:
         Enabled:
           .: 啟用預覽點擊事件
@@ -146,6 +220,42 @@ key:
         '@Tooltip': |-
           更改您的最大歷史記錄大小。
           （Minecraft 默認：100）
+      IncreaseChatFieldMaxLength:
+        .: 解除聊天輸入欄的字數限制
+        '@Tooltip': |-
+          調整聊天輸入欄的字數上限。
+          （Minecraft 預設為 256 個字元）
+
+          超過 256 個字元的訊息可能造成非預期的結果。
+      HideChatHistoryInF1Mode:
+        .: 在 F1 模式下開啟聊天畫面時隱藏聊天記錄
+        '@Tooltip': |-
+          恢復 MC-130244 的行為。
+          §6（需要 Minecraft 1.20.5 或更新版本）§r
+      OverrideChatColor:
+        .: 覆寫聊天顏色 §6（實驗性功能）
+        '@Tooltip': |-
+          將聊天訊息的文字顏色改為白色。
+
+          §6實驗性功能：若無法處理訊息，將顯示原始文字。
+          訊息過多時可能造成嚴重延遲！
+        Enabled:
+          .: 啟用聊天顏色覆寫
+          '@Tooltip': 設定是否覆寫聊天訊息的文字顏色。
+      UseSendPacketsForSendingMessages:
+        .: 透過封包傳送訊息或執行指令
+        '@Tooltip': |-
+          啟用時，Chat Tools 會直接將訊息和指令以封包傳送到伺服器。
+          停用時，則會模擬開啟聊天欄並送出文字。
+          §6（需要 Minecraft 1.19 或更新版本）§r
+      DisableTextObfuscation:
+        Enabled:
+          .: 停用文字混淆效果
+          '@Tooltip': 讓套用混淆樣式的文字以原本的字元顯示。
+      ChatAnimation:
+        Enabled:
+          .: 啟用聊天動畫
+          '@Tooltip': 新訊息從左側滑入聊天欄，原有的訊息則緩緩向上移動。
     translator:
       .: 翻譯器
       Enabled:
@@ -190,6 +300,26 @@ key:
         to:
           .: 目標語言
           '@Tooltip': 目標語言，例如英文為 en ，請參閱百度翻譯語種對照表
+      MicrosoftFree:
+        .: Microsoft 免費翻譯（MICROSOFT_FREE）
+        '@Tooltip': 使用 Edge 翻譯網頁時呼叫的 Microsoft 翻譯服務。
+        from:
+          .: 來源語言（from）
+          '@Tooltip': 留空即可自動偵測來源語言。支援的語言請參閱 Microsoft 翻譯的語言代碼表。
+        to:
+          .: 目標語言（to）
+          '@Tooltip': 例如英文為 en。支援的語言請參閱 Microsoft 翻譯的語言代碼表。
+      GoogleFree:
+        .: Google 免費翻譯（GOOGLE_FREE）
+        '@Tooltip': |-
+          使用 Google 翻譯網頁版進行翻譯。
+          Google 的自動存取防護機制有時會導致翻譯失敗。
+        sl:
+          .: 來源語言（sl）
+          '@Tooltip': 設為 auto 即可自動偵測來源語言。支援的語言請參閱 Google 翻譯的語言代碼表。
+        tl:
+          .: 目標語言（tl）
+          '@Tooltip': 例如英文為 en。支援的語言請參閱 Google 翻譯的語言代碼表。
     notifier:
       Toast:
         .: 後台通知
@@ -235,6 +365,12 @@ key:
         Pitch:
           .: 音調
           '@Tooltip': 更改聲音的音調。
+        PlaySoundFromCameraPositionEnabled:
+          .: 從攝影機位置播放音效
+          '@Tooltip': |-
+            停用時，音效會從玩家所在的位置播放。若攝影機遠離玩家，音量會隨距離衰減。
+
+            啟用時，音效會從攝影機所在的位置播放。
       Actionbar:
         .: 動作欄
         '@Tooltip': |-
@@ -259,6 +395,9 @@ key:
           '@Tooltip': |-
             切換是否應覆寫訊息。 
             原文字的屬性將會被擦除並覆寫。
+        InsertBeforeTimestamps:
+          .: 在時間戳前插入高亮文字
+          '@Tooltip': 設定高亮文字要顯示在時間戳之前或之後。
       IgnoreMyMessageEnabled:
         .: 忽略我自己的訊息
         '@Tooltip': 切換是否應從匹配中排除我自己的訊息。
@@ -305,6 +444,12 @@ key:
         '@Tooltip': |-
           聊天注入允許你根據自訂規則格式化訊息（加入前後綴等）。
           切換是否應工作聊天注入。
+      DisableThreshold:
+        .: 自動停用聊天注入的字數門檻
+        '@Tooltip': 若注入後的訊息長度超過此值，就不對該則訊息套用聊天注入。
+      PreparsePlaceholdersEnabled:
+        .: 預先解析佔位符
+        '@Tooltip': 啟用時，會在套用聊天注入格式前先解析一次佔位符。
       List:
         .: '規則 §6(目前伺服器地址：%s§6)§r'
         '@Tooltip': |-
@@ -338,6 +483,11 @@ key:
       RepeatKeyModifier:
         .: 復讀鍵修飾符
         '@Tooltip': 你需要同時再按下此修飾鍵才能觸發復讀。
+      ReviewLastMessageWithUpArrowOnly:
+        .: 只按向上鍵即可叫出上一則訊息
+        '@Tooltip': |-
+          啟用時，按向上鍵即可叫出自己上一則送出的訊息。
+          停用時，只有在聊天輸入欄取得焦點後，按向上鍵才有效。
       Macro:
         Enabled:
           .: 啟用宏
@@ -389,6 +539,11 @@ key:
       HideIfInvisibleEnabled:
         .: 隱藏不可見玩家的氣泡
         '@Tooltip': 切換是否應隱藏不可見玩家的氣泡。
+      MaxLineWidth:
+        .: 單行寬度上限
+        '@Tooltip': |-
+          氣泡內每行文字的最大寬度。
+          單位為 2 像素（？）。
       List:
         .: '規則 §6(目前伺服器地址：%s§6)§r'
         '@Tooltip': |-
@@ -431,6 +586,14 @@ key:
         '@Tooltip': |-
           自動響應特定訊息。
           切換是否啟用自動響應。
+      MinAwaitTimeInMilliseconds:
+        .: 最短等待時間（毫秒）
+        '@Tooltip': |-
+          兩次自動響應請求之間的最短間隔，以毫秒計。
+          可防止短時間內多次響應。
+      RespondToFilteredMessages:
+        .: 響應被過濾的訊息
+        '@Tooltip': 即使訊息會被過濾，也會嘗試自動響應。
       List:
         .: '規則 §6(目前伺服器地址：%s§6)§r'
         '@Tooltip': |-
@@ -456,6 +619,12 @@ key:
             這將是你的自動響應訊息。
             {pos} -> (X,Y,Z)
             {$GROUP} -> 匹配組`$GROUP`的內容
+        MinDelayInMilliseconds:
+          .: 最小延遲（毫秒）
+          '@Tooltip': 傳送這則訊息前的最短等待時間，以毫秒計。
+        MaxDelayInMilliseconds:
+          .: 最大延遲（毫秒）
+          '@Tooltip': 傳送這則訊息前的最長等待時間，以毫秒計。
         ForceDisableFormatter:
           .: 停用聊天注入
           '@Tooltip': 切換是否在響應時臨時關閉聊天注入的嘗試。
@@ -489,3 +658,26 @@ key:
         '@Tooltip': |-
           如果此列表中的任何模式串與接收到的訊息匹配，此訊息將過濾。
           建議使用正則表達式。
+    customJoinMessage:
+      Enabled:
+        .: 啟用自訂加入伺服器訊息
+        '@Tooltip': 加入伺服器時，依照規則自動傳送訊息。
+      List:
+        .: 規則 §6（目前連線識別碼：%s§6）§r
+        '@Tooltip': 設定加入伺服器時傳送自訂訊息的規則。
+        '@New': 新規則
+        '@Display': §e[ %s§e ] [停用注入：%s§e] [%s§rms§e]§r %s
+        Address:
+          .: 連線識別碼
+          '@Tooltip': |-
+            用來比對此規則的連線識別碼。
+            建議使用正則表達式。
+        Message:
+          .: 訊息
+          '@Tooltip': 符合規則時要傳送的自訂訊息。
+        DelayInMilliseconds:
+          .: 延遲（毫秒）
+          '@Tooltip': 傳送自訂訊息前的等待時間，以毫秒計。
+        ForceDisableFormatter:
+          .: 停用聊天注入
+          '@Tooltip': 傳送這則訊息時，暫時停用聊天注入。

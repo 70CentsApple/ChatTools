@@ -4,6 +4,7 @@ key:
   chattools:
     texts:
       config:
+        reload: "§6[チャットツール] ファイルから設定を再読み込みしました。"
         get: "§6[チャットツール] \"%s§6\" の値は %s です"
         set:
           .: "§a[チャットツール] \"%s§a\" の値を %s に設定しました"
@@ -19,6 +20,11 @@ key:
       welcomeMessage: "チャットツールが初めてですか？よくある質問はこちら！"
       toast.title: "Minecraftから:"
       actionbar.title: "§a§lメッセージを受信しました！"
+      CircuitBreaker:
+        exceed:
+          Toast: "§6[チャットツール] システム通知の要求が毎秒 %s§6 件を超えたため、通知を自動的に無効にしました。"
+          NickHider: "§6[チャットツール] 名前を隠す処理の要求が毎秒 %s§6 件を超えたため、名前隠しを自動的に無効にしました。"
+          OverrideChatColor: "§6[チャットツール] チャット色の上書き要求が毎秒 %s§6 件を超えたため、上書きを自動的に無効にしました。"
       repeat:
         failure:
           empty: "§6§lメッセージがありません！"
@@ -33,13 +39,17 @@ key:
       copy:
         launch: "クリックしてコピー メニューを開く"
         title: "コピー メニュー"
+        copyTextComponent: "テキストコンポーネントをコピー（元の JSON テキスト）"
         copyObjectData: "オブジェクトデータをコピー"
         copyRaw: "書式なしでコピー"
         copyWithColorCodeEscaped: "カラーコードをエスケープしてコピー"
         copyWithNoColorCode: "カラーコードなしでコピー"
         copyUnixTimestamp: "UNIXタイムスタンプをコピー"
         copyTimestamp: "タイムスタンプをコピー"
+        jumpTo: "メッセージに移動"
         cancel: "キャンセル"
+        additionalInfo:
+          notViaChatPipeline: "§7§oこのメッセージは通常のチャット処理を経由していません。ローカルの Mod などが表示した可能性があります。"
       ChatHistoryNavigator:
         title: "チャット履歴ナビゲーター"
         placeholder: "検索..."
@@ -55,6 +65,9 @@ key:
             '@Tooltip': |-
               正規表現で検索します。
               例: '\\d' は任意の数字(0-9)に一致します
+          SUBSCRIBED:
+            .: "通知対象"
+            '@Tooltip': "通知ルールに一致したメッセージを表示します。"
       PreviewClickEvents:
         overall: "§6イベント:"
         insertion: "§c- §rShift+クリックで挿入: %s"
@@ -64,8 +77,10 @@ key:
           openFile: "§c - §rファイルを開く: %s"
           runCommand: "§c - §rコマンドを実行: %s"
           suggestCommand: "§c - §rコマンドを提案: %s"
+          showDialog: "§c - §rダイアログを開く: %s"
           changePage: "§c - §rページを変更: %s"
           copyToClipboard: "§c - §rクリップボードにコピー: %s"
+          custom: "§c - §rカスタムネットワークパケット: %s"
       'on': "チャットツールを有効化"
       'off': "チャットツールを無効化"
       requireReload: "変更を適用するにはMinecraftを再起動してください！"
@@ -74,6 +89,14 @@ key:
     gui:
       title: "チャットツール設定"
       title@Lite: "チャットツール設定 - Lite"
+      missingConfigLib: "チャットツールを設定するには、以下の Mod のいずれかをインストールしてください。"
+      pressAnyKey: "キーまたはマウスボタンを押してください…"
+      currentKey: "現在のキー"
+      pressEscToCancel: "Esc キーでキャンセル"
+      editRules: "ルールを編集"
+      addNew: "追加"
+      items: "%s 件"
+      editCommands: "コマンドを編集"
     category:
       general: "全般"
       notifier: "通知"
@@ -92,6 +115,18 @@ key:
         Enabled:
           .: "チャットツールを有効化"
           '@Tooltip': "MOD全体の有効/無効を切り替えます。"
+      CircuitBreaker:
+        .: "過負荷保護"
+        '@Tooltip': "処理の要求が集中したときに各機能を無効にするしきい値を設定します。"
+        ToastThreshold:
+          .: "システム通知のしきい値"
+          '@Tooltip': "1 秒間の通知要求数がこの値を超えると、システム通知を無効にします。"
+        NickHiderThreshold:
+          .: "名前隠しのしきい値"
+          '@Tooltip': "1 秒間に名前を隠す処理を要求された回数がこの値を超えると、名前隠しを無効にします。"
+        OverrideChatColorThreshold:
+          .: "チャット色上書きのしきい値"
+          '@Tooltip': "1 秒間の上書き要求数がこの値を超えると、チャット色の上書きを無効にします。"
       Timestamp:
         .: "タイムスタンプ"
         '@Tooltip': "メッセージの前にタイムスタンプを挿入します。"
@@ -173,9 +208,14 @@ key:
             圧縮時にカウンターが1増えます。
             このカウンターの最大値を設定します。
       ChatHistoryNavigator:
+        .: "チャット履歴ナビゲーター"
+        '@Tooltip': "チャットを開いて Ctrl + F を押すと、履歴を検索できます。"
         Enabled:
           .: "チャット履歴ナビゲーターを有効化"
           '@Tooltip': "Ctrl+Fでチャット履歴検索を開始！"
+        ShowTimestampsEnabled:
+          .: "タイムスタンプを表示"
+          '@Tooltip': "各検索結果の先頭にタイムスタンプを表示します。"
       PreviewClickEvents:
         Enabled:
           .: "クリックイベントプレビューを有効化"
@@ -205,6 +245,20 @@ key:
         Enabled:
           .: "チャット色上書きを有効化"
           '@Tooltip': "チャット色上書きの有効/無効を切り替えます。"
+      UseSendPacketsForSendingMessages:
+        .: "メッセージとコマンドをパケットで送信"
+        '@Tooltip': |-
+          有効にすると、チャットツールはメッセージとコマンドをパケットでサーバーに直接送信します。
+          無効にすると、チャット画面からの送信を再現します。
+          §6（Minecraft 1.19 以降が必要です）§r
+      DisableTextObfuscation:
+        Enabled:
+          .: "テキストの難読化を無効化"
+          '@Tooltip': "文字がランダムに変化する難読化効果を無効にします。"
+      ChatAnimation:
+        Enabled:
+          .: "チャットのアニメーションを有効化"
+          '@Tooltip': "新着メッセージが左からスライドし、それまでのメッセージはゆっくり上に移動します。"
     translator:
       .: "翻訳"
       Enabled:
@@ -253,6 +307,26 @@ key:
           '@Tooltip': |-
             翻訳先言語（例: 'ja'は日本語）。
             Baidu翻訳の言語リスト参照。
+      MicrosoftFree:
+        .: "Microsoft 無料翻訳（MICROSOFT_FREE）"
+        '@Tooltip': "Edge がウェブページの翻訳に使うサービスを利用します。"
+        from:
+          .: "翻訳元言語（from）"
+          '@Tooltip': "空欄にすると翻訳元の言語を自動で検出します。対応言語は Microsoft Translator の言語一覧を参照してください。"
+        to:
+          .: "翻訳先言語（to）"
+          '@Tooltip': "英語は en のように指定します。対応言語は Microsoft Translator の言語一覧を参照してください。"
+      GoogleFree:
+        .: "Google 無料翻訳（GOOGLE_FREE）"
+        '@Tooltip': |-
+          Google 翻訳のウェブ版を利用します。
+          Google の自動アクセス対策により、翻訳できないことがあります。
+        sl:
+          .: "翻訳元言語（sl）"
+          '@Tooltip': "auto を指定すると翻訳元の言語を自動で検出します。対応言語は Google 翻訳の言語一覧を参照してください。"
+        tl:
+          .: "翻訳先言語（tl）"
+          '@Tooltip': "英語は en のように指定します。対応言語は Google 翻訳の言語一覧を参照してください。"
     notifier:
       Toast:
         .: "システム通知"
@@ -372,6 +446,12 @@ key:
         '@Tooltip': |-
           フォーマッターは独自ルールでメッセージを整形できます。
           有効/無効を切り替えます。
+      DisableThreshold:
+        .: "フォーマッターを無効にする文字数"
+        '@Tooltip': "整形後のメッセージがこの文字数を超える場合、そのメッセージの整形をスキップします。"
+      PreparsePlaceholdersEnabled:
+        .: "プレースホルダーを事前に展開"
+        '@Tooltip': "フォーマッターを適用する前に、プレースホルダーを一度展開します。"
       List:
         .: "ルール §6(現在のセッションID: %s §6)§r"
         '@Tooltip': |-
@@ -404,6 +484,11 @@ key:
       RepeatKeyModifier:
         .: "リピートキー修飾キー"
         '@Tooltip': "この修飾キーも押す必要があります。"
+      ReviewLastMessageWithUpArrowOnly:
+        .: "上矢印キーだけで直前のメッセージを呼び出す"
+        '@Tooltip': |-
+          有効にすると、上矢印キーを押すだけで自分が最後に送ったメッセージを呼び出せます。
+          無効にすると、チャットの入力欄にフォーカスがあるときだけ呼び出せます。
       Macro:
         Enabled:
           .: "コマンドキーバインドを有効化"
@@ -449,6 +534,9 @@ key:
       YOffset:
         .: "Yオフセット"
         '@Tooltip': "吹き出しのY方向オフセット。"
+      HideIfInvisibleEnabled:
+        .: "透明なプレイヤーの吹き出しを隠す"
+        '@Tooltip': "発言したプレイヤーが透明なとき、そのプレイヤーの吹き出しを非表示にします。"
       MaxLineWidth:
         .: "最大行幅"
         '@Tooltip': |-
@@ -472,6 +560,14 @@ key:
             送信者名とチャット本文を分離して抽出するパターン。
             正規表現推奨。
             <name>: 名前, <message>: 本文 の2つのグループ必須。
+        Partial:
+          .: "部分一致"
+          '@Tooltip': "§6<name>§r グループで取得した文字列の中から、プレイヤー名を探します。"
+        Profile:
+          .: "プロフィール名で照合"
+          '@Tooltip': |-
+            表示名（ニックネーム）の代わりに、プレイヤーの実際のプロフィール名で照合します。
+            部分一致とフォールバックに適用されます。
         Fallback:
           .: "フォールバック"
           '@Tooltip': |-
@@ -483,6 +579,11 @@ key:
         '@Tooltip': |-
           特定メッセージに自動応答する機能です。
           有効/無効を切り替えます。
+      MinAwaitTimeInMilliseconds:
+        .: "応答の最小間隔（ミリ秒）"
+        '@Tooltip': |-
+          自動応答の要求と次の要求の間に空ける最短時間をミリ秒で指定します。
+          短時間に応答が繰り返されるのを防ぎます。
       RespondToFilteredMessages:
         .: "フィルタ済みメッセージにも応答"
         '@Tooltip': "フィルタ対象でも常に応答を試みます。"
@@ -512,12 +613,32 @@ key:
             {pos} → (X,Y,Z)
             <gradient> → グラデーション。FAQ参照。
             {$GROUP} → 一致グループの内容
-        DelayInMilliseconds:
-          .: "遅延(ミリ秒)"
-          '@Tooltip': "応答前の待機時間(ミリ秒)。"
+        MinDelayInMilliseconds:
+          .: "最小遅延（ミリ秒）"
+          '@Tooltip': "このメッセージを送信するまでの最短待機時間をミリ秒で指定します。"
+        MaxDelayInMilliseconds:
+          .: "最大遅延（ミリ秒）"
+          '@Tooltip': "このメッセージを送信するまでの最長待機時間をミリ秒で指定します。"
         ForceDisableFormatter:
           .: "フォーマッター無効化(上書き)"
           '@Tooltip': "応答時にフォーマッターを無効化するか。"
+        Commands:
+          .: "コマンド"
+          '@Tooltip': "このルールが発動したときに送信するコマンドを設定します。"
+          '@New': "新規コマンド"
+          '@Display': "%s"
+          Command:
+            .: "コマンド"
+            '@Tooltip': "送信するメッセージまたはコマンド。"
+          MinDelayInMilliseconds:
+            .: "最小遅延（ミリ秒）"
+            '@Tooltip': "このコマンドを送信するまでの最短待機時間。"
+          MaxDelayInMilliseconds:
+            .: "最大遅延（ミリ秒）"
+            '@Tooltip': "このコマンドを送信するまでの最長待機時間。"
+          ForceDisableFormatter:
+            .: "フォーマッター無効化(上書き)"
+            '@Tooltip': "このコマンドを送信するときだけフォーマッターを無効にします。"
     filter:
       Enabled:
         .: "チャットフィルターを有効化"

@@ -4,6 +4,7 @@ key:
   chattools:
     texts:
       config:
+        reload: "§6[Herramientas de Chat] Se ha vuelto a cargar la configuración desde el archivo."
         get: "§6[Herramientas de Chat] Se obtuvo el valor de \"%s§6\" como %s"
         set:
           .: "§a[Herramientas de Chat] Se estableció el valor de \"%s§a\" a %s"
@@ -19,6 +20,11 @@ key:
       welcomeMessage: "¿Nuevo en Herramientas de Chat? ¡Consulta las preguntas frecuentes aquí!"
       toast.title: "Desde Minecraft:"
       actionbar.title: "§a§l¡Mensajes recibidos!"
+      CircuitBreaker:
+        exceed:
+          Toast: "§6[Herramientas de Chat] Se han desactivado las notificaciones del sistema al superar las %s§6 solicitudes por segundo."
+          NickHider: "§6[Herramientas de Chat] Se ha desactivado el ocultador de nombres al superar las %s§6 solicitudes por segundo."
+          OverrideChatColor: "§6[Herramientas de Chat] Se ha desactivado la sobrescritura del color del chat al superar las %s§6 solicitudes por segundo."
       repeat:
         failure:
           empty: "§6§l¡No hay mensajes!"
@@ -33,13 +39,17 @@ key:
       copy:
         launch: "Haz clic para abrir el Menú de Copia."
         title: "Menú de Copia"
+        copyTextComponent: "Copiar componente de texto (JSON original)"
         copyObjectData: "Copiar Datos del Objeto"
         copyRaw: "Copiar Sin Formato"
         copyWithColorCodeEscaped: "Copiar Con Códigos de Color Escapados"
         copyWithNoColorCode: "Copiar Sin Códigos de Color"
         copyUnixTimestamp: "Copiar Marca de Tiempo Unix"
         copyTimestamp: "Copiar Marca de Tiempo"
+        jumpTo: "Ir al mensaje"
         cancel: "Cancelar"
+        additionalInfo:
+          notViaChatPipeline: "§7§oEste mensaje se ha mostrado fuera del flujo habitual del chat. Puede proceder, por ejemplo, de un mod local."
       ChatHistoryNavigator:
         title: "Navegador del Historial de Chat"
         placeholder: "Buscar..."
@@ -55,6 +65,9 @@ key:
             '@Tooltip': |-
               Usando RegEx (Expresiones Regulares) para buscar coincidencias.
               p. ej. '\d' coincidirá con cualquier carácter dígito (0-9)
+          SUBSCRIBED:
+            .: "Notificaciones"
+            '@Tooltip': "Mensajes que coinciden con las reglas del notificador."
       PreviewClickEvents:
         overall: "§6Eventos:"
         insertion: "§c- §rInsertar con Shift + Clic: %s"
@@ -64,8 +77,10 @@ key:
           openFile: "§c - §rAbrir Archivo: %s"
           runCommand: "§c - §rEjecutar Comando: %s"
           suggestCommand: "§c - §rSugerir Comando: %s"
+          showDialog: "§c - §rAbrir cuadro de diálogo: %s"
           changePage: "§c - §rCambiar Página: %s"
           copyToClipboard: "§c - §rCopiar al Portapapeles: %s"
+          custom: "§c - §rPaquete de red personalizado: %s"
       'on': "Activar Herramientas de Chat"
       'off': "Desactivar Herramientas de Chat"
       requireReload: "¡Reinicia Minecraft para aplicar los cambios!"
@@ -74,6 +89,14 @@ key:
     gui:
       title: "Configuración de Herramientas de Chat"
       title@Lite: "Configuración de Herramientas de Chat - Lite"
+      missingConfigLib: "Instala uno de los siguientes mods para configurar Herramientas de Chat."
+      pressAnyKey: "Pulsa una tecla o un botón del ratón…"
+      currentKey: "Tecla actual"
+      pressEscToCancel: "Pulsa Esc para cancelar"
+      editRules: "Editar reglas"
+      addNew: "Añadir"
+      items: "%s elementos"
+      editCommands: "Editar comandos"
     category:
       general: "General"
       notifier: "Notificador"
@@ -92,6 +115,18 @@ key:
         Enabled:
           .: "Activar Herramientas de Chat"
           '@Tooltip': "Activa/desactiva todo el mod."
+      CircuitBreaker:
+        .: "Protección contra sobrecargas"
+        '@Tooltip': "Ajusta el número de solicitudes por segundo que admite cada función."
+        ToastThreshold:
+          .: "Límite de notificaciones del sistema"
+          '@Tooltip': "Si las solicitudes de notificación superan este límite en un segundo, se desactivan las notificaciones del sistema."
+        NickHiderThreshold:
+          .: "Límite del ocultador de nombres"
+          '@Tooltip': "Si las solicitudes para ocultar nombres superan este límite en un segundo, se desactiva el ocultador de nombres."
+        OverrideChatColorThreshold:
+          .: "Límite de sobrescritura del color del chat"
+          '@Tooltip': "Si las solicitudes para sobrescribir el color del chat superan este límite en un segundo, se desactiva esta función."
       Timestamp:
         .: "Marca de Tiempo"
         '@Tooltip': "Inserta una marca de tiempo antes de los mensajes."
@@ -176,9 +211,14 @@ key:
             Cada vez que se comprime un chat, su contador aumentará en 1.
             Esto controla el número máximo del contador.
       ChatHistoryNavigator:
+        .: "Navegador del Historial de Chat"
+        '@Tooltip': "Pulsa Ctrl + F en el chat para buscar en el historial."
         Enabled:
           .: "Activar Navegador del Historial de Chat"
           '@Tooltip': "¡Usa Ctrl + F para comenzar a navegar en el chat!"
+        ShowTimestampsEnabled:
+          .: "Mostrar marcas de tiempo"
+          '@Tooltip': "Muestra una marca de tiempo delante de cada resultado de búsqueda."
       PreviewClickEvents:
         Enabled:
           .: "Activar Vista Previa de Eventos de Clic"
@@ -214,6 +254,20 @@ key:
         Enabled:
           .: "Activar Sobrescritura de Color del Chat"
           '@Tooltip': "Activa/desactiva si debemos sobrescribir los colores de tu chat."
+      UseSendPacketsForSendingMessages:
+        .: "Enviar mensajes y comandos mediante paquetes de red"
+        '@Tooltip': |-
+          Si se activa, Herramientas de Chat envía los mensajes y comandos directamente al servidor en paquetes de red.
+          Si se desactiva, simula el envío desde el chat.
+          §6(Requiere Minecraft ≥ 1.19)§r
+      DisableTextObfuscation:
+        Enabled:
+          .: "Desactivar el texto ofuscado"
+          '@Tooltip': "Impide que el texto se muestre con el efecto de ofuscación."
+      ChatAnimation:
+        Enabled:
+          .: "Activar la animación del chat"
+          '@Tooltip': "Los mensajes nuevos se deslizan desde la izquierda y los anteriores suben suavemente."
     translator:
       .: "Traductor"
       Enabled:
@@ -264,6 +318,26 @@ key:
           '@Tooltip': |-
             Idioma de destino (ej: 'es' para español).
             Consulta la lista de idiomas de Traductor Baidu.
+      MicrosoftFree:
+        .: "Traductor gratuito de Microsoft (MICROSOFT_FREE)"
+        '@Tooltip': "Utiliza el servicio de traducción que usa Edge para traducir páginas web."
+        from:
+          .: "Idioma de origen (from)"
+          '@Tooltip': "Deja este campo vacío para detectar el idioma automáticamente. Consulta la lista de idiomas de Microsoft Translator."
+        to:
+          .: "Idioma de destino (to)"
+          '@Tooltip': "Usa un código de la lista de idiomas de Microsoft Translator, por ejemplo, en para inglés."
+      GoogleFree:
+        .: "Traductor gratuito de Google (GOOGLE_FREE)"
+        '@Tooltip': |-
+          Utiliza la versión web del Traductor de Google.
+          La protección de Google contra el acceso automatizado puede interrumpir la traducción ocasionalmente.
+        sl:
+          .: "Idioma de origen (sl)"
+          '@Tooltip': "Usa auto para detectar el idioma automáticamente. Consulta la lista de idiomas del Traductor de Google."
+        tl:
+          .: "Idioma de destino (tl)"
+          '@Tooltip': "Usa un código de la lista de idiomas del Traductor de Google, por ejemplo, en para inglés."
     notifier:
       Toast:
         .: "Notificación del Sistema"
@@ -392,6 +466,12 @@ key:
         '@Tooltip': |-
           El formateador te permite dar formato a tus mensajes según tus reglas.
           Activa/desactiva si el formateador debe funcionar.
+      DisableThreshold:
+        .: "Límite de longitud del formateador"
+        '@Tooltip': "Si el mensaje formateado supera esta longitud, se omite el formato."
+      PreparsePlaceholdersEnabled:
+        .: "Procesar los marcadores de posición de antemano"
+        '@Tooltip': "Resuelve los marcadores de posición una vez antes de aplicar el formato."
       List:
         .: "Reglas §6(Identificador de Sesión Actual: %s §6)§r"
         '@Tooltip': |-
@@ -424,6 +504,11 @@ key:
       RepeatKeyModifier:
         .: "Modificador de la Tecla de Repetición"
         '@Tooltip': "También necesitarás activar esta tecla modificadora para poder repetir."
+      ReviewLastMessageWithUpArrowOnly:
+        .: "Recuperar el último mensaje con la flecha arriba"
+        '@Tooltip': |-
+          Si se activa, basta con pulsar la flecha arriba para recuperar tu último mensaje.
+          Si se desactiva, la flecha solo funciona cuando el campo de texto del chat tiene el foco.
       Macro:
         Enabled:
           .: "Activar Atajos de Teclado de Comandos"
@@ -472,6 +557,9 @@ key:
       YOffset:
         .: "Desplazamiento Y"
         '@Tooltip': "Desplazamiento Y de la burbuja."
+      HideIfInvisibleEnabled:
+        .: "Ocultar las burbujas de jugadores invisibles"
+        '@Tooltip': "Oculta la burbuja de chat cuando el jugador que habla es invisible."
       MaxLineWidth:
         .: "Ancho Máximo de Línea"
         '@Tooltip': |-
@@ -497,6 +585,14 @@ key:
             Debe incluir dos grupos RegEx:
               §6<name>§r: El Nombre
               §6<message>§r: El Contenido del Mensaje Separado
+        Partial:
+          .: "Coincidencia parcial"
+          '@Tooltip': "Busca el nombre del jugador dentro del texto capturado por el grupo §6<name>§r."
+        Profile:
+          .: "Usar el nombre del perfil"
+          '@Tooltip': |-
+            Busca el nombre del perfil del jugador en lugar de su apodo visible.
+            Se aplica a la coincidencia parcial y a la opción «Alternativa».
         Fallback:
           .: "Alternativa"
           '@Tooltip': |-
@@ -512,6 +608,11 @@ key:
         '@Tooltip': |-
           El respondedor te permite responder automáticamente a mensajes específicos, basándose en reglas personalizadas.
           Activa/desactiva si el respondedor debe funcionar.
+      MinAwaitTimeInMilliseconds:
+        .: "Intervalo mínimo entre respuestas (ms)"
+        '@Tooltip': |-
+          Tiempo mínimo, en milisegundos, entre dos solicitudes de respuesta automática.
+          Evita que se envíen varias respuestas seguidas.
       RespondToFilteredMessages:
         .: "Responder a Mensajes Filtrados"
         '@Tooltip': "Intentar responder siempre, incluso si van a ser filtrados."
@@ -550,6 +651,23 @@ key:
         ForceDisableFormatter:
           .: "Desactivar Formateador (Sobrescribir)"
           '@Tooltip': "Activa/desactiva si el formateador debe estar desactivado al responder."
+        Commands:
+          .: "Comandos"
+          '@Tooltip': "Define los comandos que se enviarán cuando se active esta regla."
+          '@New': "Nuevo Comando"
+          '@Display': "%s"
+          Command:
+            .: "Comando"
+            '@Tooltip': "Mensaje o comando que se enviará."
+          MinDelayInMilliseconds:
+            .: "Retraso Mínimo (ms)"
+            '@Tooltip': "Tiempo mínimo de espera antes de enviar este comando."
+          MaxDelayInMilliseconds:
+            .: "Retraso Máximo (ms)"
+            '@Tooltip': "Tiempo máximo de espera antes de enviar este comando."
+          ForceDisableFormatter:
+            .: "Desactivar Formateador (Sobrescribir)"
+            '@Tooltip': "Desactiva temporalmente el formateador al enviar este comando."
     filter:
       Enabled:
         .: "Activar Filtro de Chat"
