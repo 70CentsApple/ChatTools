@@ -1,7 +1,7 @@
 plugins {
     id 'maven-publish'
-    id 'dev.architectury.loom' version '1.14-SNAPSHOT' apply false
-    id 'dev.architectury.loom-no-remap' version '1.14-SNAPSHOT' apply false
+    id 'dev.architectury.loom' version '1.17-SNAPSHOT' apply false
+    id 'dev.architectury.loom-no-remap' version '1.17-SNAPSHOT' apply false
 
     // https://github.com/Fallen-Breath/yamlang
     id 'me.fallenbreath.yamlang' version '1.5.0'
