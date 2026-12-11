@@ -32,10 +32,13 @@ import net.minecraft.client.gui.Hud;
 @Mixin(Gui.class)
 *///?}
 public abstract class GuiMixinForExclusiveActionbar {
-//? if >=26.1 {
+//? if >=26.4 {
     @Inject(method = "extractOverlayMessage", at = @At(value = "HEAD"))
+    public void renderExclusiveActionbar(GuiGraphicsExtractor context, CallbackInfo ci) {
+//?} elif >=26.1 {
+    /*@Inject(method = "extractOverlayMessage", at = @At(value = "HEAD"))
     public void renderExclusiveActionbar(GuiGraphicsExtractor context, DeltaTracker deltaTracker, CallbackInfo ci) {
-//?} elif >=1.21 {
+*///?} elif >=1.21 {
     /*@Inject(method = "renderOverlayMessage", at = @At(value = "HEAD"))
     public void renderExclusiveActionbar(GuiGraphics context, DeltaTracker deltaTracker, CallbackInfo ci) {
 *///?} elif >=1.20 {

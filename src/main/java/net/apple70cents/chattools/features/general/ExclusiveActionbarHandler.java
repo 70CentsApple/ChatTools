@@ -4,7 +4,6 @@ import net.apple70cents.chattools.config.common.ConfigUtils;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.network.chat.Component;
-import net.minecraft.util.Mth;
 
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
@@ -65,7 +64,13 @@ public class ExclusiveActionbarHandler {
             float progress = (float) elapsedTime / ele.lifeTimeInMillis;
             if (progress < 0 || progress > 1) continue;
 
-            int opacity = Mth.clamp(calculateSmoothOpacity(elapsedTime, ele.lifeTimeInMillis), 0, 255);
+            int opacity =
+//? if >=26.4 {
+                    Math.clamp
+//?} else {
+                    /*net.minecraft.util.Mth.clamp
+*///? }
+                            (calculateSmoothOpacity(elapsedTime, ele.lifeTimeInMillis), 0, 255);
             if (opacity <= 2) continue;
 
             float entryProgress = Math.min(1.0F, (float) elapsedTime / 400.0F);

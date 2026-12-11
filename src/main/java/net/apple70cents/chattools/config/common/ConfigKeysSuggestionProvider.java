@@ -1,83 +1,57 @@
 package net.apple70cents.chattools.config.common;
 
-import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.suggestion.SuggestionProvider;
-import com.mojang.brigadier.suggestion.Suggestions;
-import com.mojang.brigadier.suggestion.SuggestionsBuilder;
+
+//? if NEOFORGE && >=26.4 {
+import net.minecraft.commands.suggestions.SuggestLiteralString;
+
+import java.util.stream.Collectors;
+//?}
 
 import java.util.Map;
-import java.util.concurrent.CompletableFuture;
+import java.util.stream.Stream;
 
-//? if FABRIC {
+public final class ConfigKeysSuggestionProvider {
+    private ConfigKeysSuggestionProvider() {
+    }
 
-/*//? if >=1.19 {
-import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
-//?} else {
-/^// Fabric v2 begins to work since 1.19
-import net.fabricmc.fabric.api.client.command.v1.FabricClientCommandSource;
-^///?}
+    public static <S> SuggestionProvider<S> forLevel(int level) {
+    //? if NEOFORGE && >=26.4 {
+        return new SuggestLiteralString(keysForLevel(level).collect(Collectors.toList())).toBrigadier();
+    //?} else {
+        /*return (context, builder) -> {
+            keysForLevel(level).forEach(builder::suggest);
+            return builder.buildFuture();
+        };
+    *///?}
+    }
 
-*///?} elif NEOFORGE {
-import net.minecraft.commands.CommandSourceStack;
-//?}
+    private static Stream<String> keysForLevel(int level) {
+        return ConfigGuiLoader.getKey2TypeMappings().entrySet().stream()
+                .filter(entry -> includesType(level, entry.getValue()))
+                .map(Map.Entry::getKey);
+    }
 
-public class ConfigKeysSuggestionProvider implements SuggestionProvider<
-//? if FABRIC {
-        /*FabricClientCommandSource
-*///?} elif NEOFORGE {
-        CommandSourceStack
-//?}
-        > {
-    int level;
-
-    public ConfigKeysSuggestionProvider(int level) {
+    private static boolean includesType(int level, String type) {
         // level 1: only booleans
         // level 2: boolean, string, number, enums
         // level 3: anything except for FAQ and sub
-        this.level = level;
-    }
-
-    @Override
-    public CompletableFuture<Suggestions> getSuggestions(CommandContext<
-//? if FABRIC {
-            /*FabricClientCommandSource
-*///?} elif NEOFORGE {
-            CommandSourceStack
-//?}
-            > context, SuggestionsBuilder builder) {
-        for (Map.Entry<String, String> ele : ConfigGuiLoader.getKey2TypeMappings().entrySet()) {
-            if (level == 3) {
-                switch (String.valueOf(ele.getValue())) {
-                    case "FAQ":
-                    case "sub":
-                        continue;
-                    default:
-                        builder.suggest(ele.getKey());
-                }
-            } else if (level == 2) {
-                switch (String.valueOf(ele.getValue())) {
-                    case "FAQ":
-                    case "sub":
-                    case "keycode":
-                    case "StringList":
-                    case "FormatterList":
-                    case "MacroList":
-                    case "BubbleList":
-                    case "ResponderList":
-                    case "CustomJoinMessageList":
-                        continue;
-                    default:
-                        builder.suggest(ele.getKey());
-                }
-            } else {
-                switch (String.valueOf(ele.getValue())) {
-                    case "boolean":
-                        builder.suggest(ele.getKey());
-                    default:
-                        continue;
-                }
-            }
+        switch (String.valueOf(type)) {
+            case "boolean":
+                return true;
+            case "FAQ":
+            case "sub":
+                return false;
+            case "keycode":
+            case "StringList":
+            case "FormatterList":
+            case "MacroList":
+            case "BubbleList":
+            case "ResponderList":
+            case "CustomJoinMessageList":
+                return level == 3;
+            default:
+                return level >= 2;
         }
-        return builder.buildFuture();
     }
 }

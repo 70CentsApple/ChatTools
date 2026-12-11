@@ -98,7 +98,7 @@ public void onInitialize() {
 
         // network events (join & disconnect)
 //? if FABRIC {
-/*        ClientPlayConnectionEvents.JOIN.register((handler, sender, client) -> onJoin());
+        /*ClientPlayConnectionEvents.JOIN.register((handler, sender, client) -> onJoin());
         ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> onDisconnect());
 *///?} elif NEOFORGE {
         NeoForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingIn event) -> onJoin());

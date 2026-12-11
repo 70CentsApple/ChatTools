@@ -107,8 +107,13 @@ public abstract class ChatComponentMixin implements ChatComponentDuck {
             return null;
         }
         // raw cursor position -> GUI-scaled coordinates
-        double mouseX = mc.mouseHandler.xpos() * window.getGuiScaledWidth() / (double) window.getScreenWidth();
+//? if >=26.4 {
+        double mouseX = mc.mouseHandler.getScaledXPos(window);
+        double mouseY = mc.mouseHandler.getScaledYPos(window);
+//?} else {
+        /*double mouseX = mc.mouseHandler.xpos() * window.getGuiScaledWidth() / (double) window.getScreenWidth();
         double mouseY = mc.mouseHandler.ypos() * window.getGuiScaledHeight() / (double) window.getScreenHeight();
+*///?}
 
         // horizontal bounds of the chat box (chat-local X, matching vanilla's screenToChatX)
         double chatX = mouseX / scale - 4.0;

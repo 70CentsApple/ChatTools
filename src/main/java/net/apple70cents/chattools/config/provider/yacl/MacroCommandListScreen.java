@@ -10,6 +10,7 @@ import net.minecraft.network.chat.Component;
 
 //? if >=26.1 {
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import org.jspecify.annotations.NonNull;
 //?} elif >=1.20 {
 /*import net.minecraft.client.gui.GuiGraphics;
 *///?} else {
@@ -229,18 +230,23 @@ public class MacroCommandListScreen extends Screen {
         /*render
 *///?}
             (
-//? if >=26.1 {
-            GuiGraphicsExtractor context
-//?} elif >=1.20 {
-            /*GuiGraphics context
+//? if >=26.4 {
+                @NonNull GuiGraphicsExtractor graphics
+//?} elif >=26.1 {
+                /*GuiGraphicsExtractor context, int mouseX, int mouseY, float delta
+*///?} elif >=1.20 {
+                /*GuiGraphics context, int mouseX, int mouseY, float delta
 *///?} else {
-            /*PoseStack context
+                /*PoseStack context, int mouseX, int mouseY, float delta
 *///?}
-            , int mouseX, int mouseY, float delta) {
-//? if >=26.1 {
-        super.extractRenderState(context, mouseX, mouseY, delta);
+            ) {
+//? if >=26.4 {
+        super.extractRenderState(graphics);
+        graphics.centeredText(this.font, this.title, this.width / 2, 15, 0xffffffff);
+//?} elif >=26.1 {
+        /*super.extractRenderState(context, mouseX, mouseY, delta);
         context.centeredText(this.font, this.title, this.width / 2, 15, 0xffffffff);
-//?} elif >=1.21.6 {
+*///?} elif >=1.21.6 {
         /*super.render(context, mouseX, mouseY, delta);
         context.drawCenteredString(this.font, this.title, this.width / 2, 15, 0xffffffff);
 *///?} elif >=1.20 {

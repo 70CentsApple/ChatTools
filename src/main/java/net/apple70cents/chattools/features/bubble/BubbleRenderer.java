@@ -31,11 +31,11 @@ import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.world.entity.EntityAttachment;
 import net.minecraft.world.phys.Vec3;
 //?} elif >=1.21.11 {
-import net.minecraft.client.renderer.SubmitNodeCollector;
+/*import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.world.entity.EntityAttachment;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
-//?} elif >=1.21.9 {
+*///?} elif >=1.21.9 {
 /*import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.world.entity.EntityAttachment;
 import net.minecraft.world.phys.Vec3;
@@ -175,16 +175,10 @@ public class BubbleRenderer {
             float y2 = 1;
 
 //? if >=26.3 {
-            ((SubmitNodeCollection)renderQueue.order(0)).solid.submit(
-                    new TextFeatureRenderer.Submit(
-                            new Matrix4f(poseStack.last().pose()),
-                            Font.DisplayMode.SEE_THROUGH,
-                            0xF000F0,
-                            new TextFeatureRenderer.Content.StandaloneBackground(
-                                    x1, y1, x2, y2,
-                                    ARGB.color(0.18F, 0xFF000000)
-                            )
-                    )
+            renderQueue.order(0).submitTextBackground(
+                poseStack, x1, y1, x2, y2,
+                ARGB.color(0.18F, 0xFF000000),
+                Font.DisplayMode.SEE_THROUGH, 0xF000F0
             );
 //?} else {
 /*//? if >=1.21.11 {

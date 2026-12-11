@@ -19,6 +19,7 @@ import java.util.Map;
 
 //? if >=26.1 {
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import org.jspecify.annotations.NonNull;
 //?} elif >=1.20 {
 /*import net.minecraft.client.gui.GuiGraphics;
 *///?} else {
@@ -150,17 +151,28 @@ public class CopyFeatureScreen extends Screen {
     }
 
     @Override
+    public void
 //? if >=26.1 {
-    public void extractRenderState(GuiGraphicsExtractor context
-//?} elif >=1.20 {
-    /*public void render(GuiGraphics context
-*///?} else {
-    /*public void render(PoseStack context
-*///?}
-            , int mouseX, int mouseY, float delta) {
-//? if >=26.1 {
-        super.extractRenderState(context, mouseX, mouseY, delta);
+    extractRenderState
 //?} else {
+    /*render
+*///?}
+            (
+//? if >=26.4 {
+            @NonNull GuiGraphicsExtractor context
+//?} elif >=26.1 {
+            /*GuiGraphicsExtractor context, int mouseX, int mouseY, float delta
+*///?} elif >=1.20 {
+            /*GuiGraphics context, int mouseX, int mouseY, float delta
+*///?} else {
+            /*PoseStack context, int mouseX, int mouseY, float delta
+*///?}
+            ) {
+//? if >=26.4 {
+        super.extractRenderState(context);
+//?} elif >=26.1 {
+        /*super.extractRenderState(context, mouseX, mouseY, delta);
+*///?} else {
         /*super.render(context, mouseX, mouseY, delta);
 *///?}
         // this draws the title
@@ -179,7 +191,13 @@ public class CopyFeatureScreen extends Screen {
         // this draws the content preview
         Component previewText = TextUtils.SPACER;
         for (Map.Entry<String, Button> button : buttons.entrySet()) {
-            if (button.getValue().isMouseOver(mouseX, mouseY)) {
+            if (button.getValue().isMouseOver(
+//? if >=26.4 {
+                    context.mouseX(), context.mouseY()
+//?} else {
+                    /*mouseX, mouseY
+*///?}
+            )) {
                 previewText = TextUtils.of(buttonDatas.get(button.getKey()).content);
             }
         }
@@ -205,7 +223,11 @@ public class CopyFeatureScreen extends Screen {
 
     private int getTitleY() {
         int i = (this.height - this.getMessagesHeight()) / 2;
-        return Mth.clamp(i - 29, 10, 30);
+//? if >=26.4 {
+        return Math.clamp(i - 29, 10, 30);
+//?} else {
+        /*return Mth.clamp(i - 29, 10, 30);
+*///?}
     }
 
     private int getMessageY() {

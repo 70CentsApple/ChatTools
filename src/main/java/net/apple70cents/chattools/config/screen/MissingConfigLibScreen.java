@@ -22,6 +22,7 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 
 //? if >=1.21.11 {
 import net.minecraft.util.Util;
+import org.jspecify.annotations.NonNull;
 //?} else {
 /*import net.minecraft.Util;
 *///?}
@@ -121,17 +122,21 @@ public class MissingConfigLibScreen extends Screen {
         /*render
 *///?}
             (
-//? if >=26.1 {
-            GuiGraphicsExtractor context
-//?} elif >=1.20 {
-            /*GuiGraphics context
+//? if >=26.4 {
+                @NonNull GuiGraphicsExtractor context
+//?} elif >=26.1 {
+                /*GuiGraphicsExtractor context, int mouseX, int mouseY, float delta
+*///?} elif >=1.20 {
+                /*GuiGraphics context, int mouseX, int mouseY, float delta
 *///?} else {
-            /*PoseStack context
+                /*PoseStack context, int mouseX, int mouseY, float delta
 *///?}
-            , int mouseX, int mouseY, float delta) {
-//? if >=26.1 {
-        super.extractRenderState(context, mouseX, mouseY, delta);
-//?} else {
+            ) {
+//? if >=26.4 {
+        super.extractRenderState(context);
+//?} elif >=26.1 {
+        /*super.extractRenderState(context, mouseX, mouseY, delta);
+*///?} else {
         /*super.render(context, mouseX, mouseY, delta);
 *///?}
 

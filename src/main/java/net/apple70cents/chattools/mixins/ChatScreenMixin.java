@@ -138,10 +138,13 @@ public abstract class ChatScreenMixin {
                 ConfigUtils.getBoolean("general.HideChatHistoryInF1Mode");
     }
 
-//? if >=26.1 {
-    @WrapWithCondition(method = "extractRenderState", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/components/ChatComponent;extractRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;Lnet/minecraft/client/gui/Font;IIILnet/minecraft/client/gui/components/ChatComponent$DisplayMode;Z)V"))
+//? if >=26.4 {
+    @WrapWithCondition(method = "extractRenderState", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/components/ChatComponent;extractRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;Lnet/minecraft/client/gui/Font;ILnet/minecraft/client/gui/components/ChatComponent$DisplayMode;Z)V"))
+    private boolean hideChatHistoryInF1Mode_1(ChatComponent instance, GuiGraphicsExtractor graphics, Font font, int i, ChatComponent.DisplayMode displayMode, boolean b) {
+//?} elif >=26.1 {
+    /*@WrapWithCondition(method = "extractRenderState", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/components/ChatComponent;extractRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;Lnet/minecraft/client/gui/Font;IIILnet/minecraft/client/gui/components/ChatComponent$DisplayMode;Z)V"))
     private boolean hideChatHistoryInF1Mode_1(ChatComponent instance, GuiGraphicsExtractor guiGraphics, Font font, int i1, int i2, int i3, ChatComponent.DisplayMode m, boolean b) {
-//?} elif >=1.21.11 {
+*///?} elif >=1.21.11 {
     /*@WrapWithCondition(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/components/ChatComponent;render(Lnet/minecraft/client/gui/GuiGraphics;Lnet/minecraft/client/gui/Font;IIIZZ)V"))
     private boolean hideChatHistoryInF1Mode_1(ChatComponent instance, GuiGraphics guiGraphics, Font font, int i1, int i2, int i3, boolean b1, boolean b2) {
 *///?} else {

@@ -38,6 +38,7 @@ import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.narration.NarratableEntry;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.gui.narration.NarratedElementType;
+import org.jspecify.annotations.NonNull;
 //?} elif >=1.20 {
 /*import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.events.GuiEventListener;
@@ -145,17 +146,21 @@ public class ChatHistoryNavigatorScreen extends Screen {
         /*render
 *///?}
             (
-//? if >=26.1 {
-            GuiGraphicsExtractor context
-//?} elif >=1.20 {
-            /*GuiGraphics context
+//? if >=26.4 {
+                @NonNull GuiGraphicsExtractor context
+//?} elif >=26.1 {
+                /*GuiGraphicsExtractor context, int mouseX, int mouseY, float delta
+*///?} elif >=1.20 {
+                /*GuiGraphics context, int mouseX, int mouseY, float delta
 *///?} else {
-            /*PoseStack context
+                /*PoseStack context, int mouseX, int mouseY, float delta
 *///?}
-            , int mouseX, int mouseY, float delta) {
-//? if >=26.1 {
-        super.extractRenderState(context, mouseX, mouseY, delta);
-//?} else {
+            ) {
+//? if >=26.4 {
+        super.extractRenderState(context);
+//?} elif >=26.1 {
+        /*super.extractRenderState(context, mouseX, mouseY, delta);
+*///?} else {
         /*super.render(context, mouseX, mouseY, delta);
 *///?}
         // this draws the title
@@ -177,9 +182,11 @@ public class ChatHistoryNavigatorScreen extends Screen {
             } catch (PatternSyntaxException e) {
                 Component errorText = TextUtils.literal(e.getDescription()).copy()
                                                .setStyle(Style.EMPTY.applyFormat(ChatFormatting.RED));
-//? if >=1.21.6 {
-                context.setTooltipForNextFrame(font, errorText, mouseX, mouseY);
-//?} elif >=1.20 {
+//? if >=26.4 {
+                context.setTooltipForNextFrame(font, errorText, context.mouseX(), context.mouseY());
+//?} elif >=1.21.6 {
+                /*context.setTooltipForNextFrame(font, errorText, mouseX, mouseY);
+*///?} elif >=1.20 {
                 /*context.renderTooltip(font, errorText, mouseX, mouseY);
 *///?} else {
                 /*renderTooltip(context, errorText, mouseX, mouseY);
@@ -188,9 +195,11 @@ public class ChatHistoryNavigatorScreen extends Screen {
         }
 
         if (!chatUnitListWidget.hashcodeResultList.isEmpty()) {
-//? if >=26.1{
-            chatUnitListWidget.extractRenderState(context, mouseX, mouseY, delta);
-//?} else {
+//? if >=26.4 {
+            chatUnitListWidget.extractRenderState(context);
+//?} elif >=26.1 {
+            /*chatUnitListWidget.extractRenderState(context, mouseX, mouseY, delta);
+*///?} else {
             /*chatUnitListWidget.render(context, mouseX, mouseY, delta);
 *///?}
         }
@@ -247,9 +256,11 @@ public class ChatHistoryNavigatorScreen extends Screen {
         }
 
         @Override
-//? if >=26.1 {
-        public void extractContent(GuiGraphicsExtractor context, int mouseX, int mouseY, boolean hovered, float tickDelta) {
-//?} elif >=1.21.9 {
+//? if >=26.4 {
+        public void extractContent(GuiGraphicsExtractor context,  boolean hovered) {
+//?} elif >=26.1 {
+        /*public void extractContent(GuiGraphicsExtractor context, int mouseX, int mouseY, boolean hovered, float tickDelta) {
+*///?} elif >=1.21.9 {
         /*public void renderContent(GuiGraphics context, int mouseX, int mouseY, boolean hovered, float tickDelta) {
 *///?} elif >=1.20 {
         /*public void render(GuiGraphics context, int index, int y, int x, int itemWidth, int itemHeight, int mouseX, int mouseY, boolean hovered, float tickDelta) {
@@ -274,9 +285,11 @@ public class ChatHistoryNavigatorScreen extends Screen {
 
                 List<Component> timestamps = Arrays.stream(this.getTooltip().getString().split("\n")).map(TextUtils::of)
                                                    .collect(Collectors.toList());
-//? if >=1.21.6 {
-                context.setComponentTooltipForNextFrame(font, timestamps, mouseX, mouseY);
-//?} elif >=1.20 {
+//? if >=26.4 {
+                context.setComponentTooltipForNextFrame(font, timestamps, context.mouseX(), context.mouseY());
+//?} elif >=1.21.6 {
+                /*context.setComponentTooltipForNextFrame(font, timestamps, mouseX, mouseY);
+*///?} elif >=1.20 {
                 /*context.renderComponentTooltip(font, timestamps, mouseX, mouseY);
 *///?} else {
                 /*renderComponentTooltip(context, timestamps, mouseX, mouseY);

@@ -18,6 +18,7 @@ import net.minecraft.commands.CommandSource;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.network.chat.*;
 
+import java.util.Objects;
 import java.util.regex.Pattern;
 import java.util.regex.PatternSyntaxException;
 //? if >=1.21.11 {
@@ -33,11 +34,16 @@ import com.mojang.datafixers.util.Pair;
 /*import net.minecraft.util.Tuple;
 *///?}
 
-//? if >=1.21.5 {
+//? if >=26.4 {
 import com.mojang.serialization.JavaOps;
 import net.minecraft.nbt.SnbtGrammar;
 import net.minecraft.core.HolderLookup;
-//?} elif >=1.20.4 {
+import net.minecraft.util.parsing.packrat.commands.CommandArgumentParser;
+//?} elif >=1.21.5 {
+/*import com.mojang.serialization.JavaOps;
+import net.minecraft.nbt.SnbtGrammar;
+import net.minecraft.core.HolderLookup;
+*///?} elif >=1.20.4 {
 /*import net.minecraft.commands.ParserUtils;
 import net.minecraft.core.HolderLookup;
 *///?}
@@ -122,9 +128,12 @@ public class CommandRegistryUtils {
             .then(literal("send_to_client")
                 // chattools send_to_client text
                 .then(literal("text").then(argument("message", ClientComponentArgument.textComponent(
-//? if >=1.20.6 {
-                        buildContext
-//?}
+//? if >=26.4 {
+                        Objects.requireNonNull(Minecraft.getInstance().getConnection())
+                                .getSuggestionsProvider().holderLookups()
+//?} elif >=1.20.6 {
+                        /*buildContext
+*///?}
                     )).executes(t -> {
 //? if >=26.1 {
                     Component text = ComponentUtils.resolve(ResolutionContext.builder()
@@ -139,9 +148,12 @@ public class CommandRegistryUtils {
                 })))
                 // chattools send_to_client actionbar
                 .then(literal("actionbar").then(argument("message", ClientComponentArgument.textComponent(
-//? if >=1.20.6 {
-                        buildContext
-//?}
+//? if >=26.4 {
+                        Objects.requireNonNull(Minecraft.getInstance().getConnection())
+                                .getSuggestionsProvider().holderLookups()
+//?} elif >=1.20.6 {
+                        /*buildContext
+*///?}
                     )).executes(t -> {
 //? if >=26.1 {
                     Component text = ComponentUtils.resolve(ResolutionContext.builder()
@@ -238,7 +250,7 @@ public class CommandRegistryUtils {
                 // chattools config get
                 .then(literal("get")
                     .then(argument("key", StringArgumentType.string())
-                            .suggests(new ConfigKeysSuggestionProvider(3))
+                            .suggests(ConfigKeysSuggestionProvider.forLevel(3))
                             .executes(t -> {
                         String key = StringArgumentType.getString(t, "key");
                         MessageUtils.sendToNonPublicChat(TextUtils.trans("texts.config.get", key, ConfigUtils.get(key)));
@@ -247,7 +259,7 @@ public class CommandRegistryUtils {
                 )
                 // chattools config set
                 .then(literal("set")
-                    .then(argument("key", StringArgumentType.string()).suggests(new ConfigKeysSuggestionProvider(2))
+                    .then(argument("key", StringArgumentType.string()).suggests(ConfigKeysSuggestionProvider.forLevel(2))
                         .then(argument("value", StringArgumentType.string()).executes(t -> {
                             String key = StringArgumentType.getString(t, "key");
                             String value = StringArgumentType.getString(t, "value");
@@ -267,7 +279,7 @@ public class CommandRegistryUtils {
                 )
                 // chattools config toggle
                 .then(literal("toggle")
-                        .then(argument("key", StringArgumentType.string()).suggests(new ConfigKeysSuggestionProvider(1))
+                        .then(argument("key", StringArgumentType.string()).suggests(ConfigKeysSuggestionProvider.forLevel(1))
                                 .executes(t -> {
                                     String key = StringArgumentType.getString(t, "key");
                                     toggleBooleanConfig(key);
@@ -430,13 +442,19 @@ public class CommandRegistryUtils {
 //?}
 
 //? if >=1.20.6 {
-        private ClientComponentArgument(HolderLookup.Provider holderLookupProvider) {
-            this.holderLookupProvider = holderLookupProvider;
+        private ClientComponentArgument(HolderLookup.Provider registries) {
+            this.holderLookupProvider = registries;
         }
 
-        public static ClientComponentArgument textComponent(CommandBuildContext buildContext) {
+//? if >=26.4 {
+        public static ClientComponentArgument textComponent(HolderLookup.Provider registries) {
+            return new ClientComponentArgument(registries);
+        }
+//?} else {
+        /*public static ClientComponentArgument textComponent(CommandBuildContext buildContext) {
             return new ClientComponentArgument(buildContext);
         }
+*///?}
 //?} else {
         /*private ClientComponentArgument() {}
         public static ClientComponentArgument textComponent() {return new ClientComponentArgument();}
@@ -455,11 +473,21 @@ public class CommandRegistryUtils {
         @Override
         public Component parse(final StringReader stringReader) throws CommandSyntaxException {
             try {
-//? if >=1.21.5 {
-                return SnbtGrammar.createParser(JavaOps.INSTANCE).withCodec(
-                        this.holderLookupProvider.createSerializationContext(JavaOps.INSTANCE), SnbtGrammar.createParser(JavaOps.INSTANCE), ComponentSerialization.CODEC, INVALID_COMPONENT_EXCEPTION
+//? if >=26.4 {
+                return CommandArgumentParser.withCodec(
+                        JavaOps.INSTANCE,
+                        SnbtGrammar.createParser(JavaOps.INSTANCE),
+                        ComponentSerialization.CODEC,
+                        INVALID_COMPONENT_EXCEPTION
+                ).parseForCommands(new CommandArgumentParser.RegistryAwareState.Simple(
+                        stringReader, this.holderLookupProvider
+                ));
+//?} elif >=1.21.5 {
+                /*return SnbtGrammar.createParser(JavaOps.INSTANCE).withCodec(
+                        this.holderLookupProvider.createSerializationContext(JavaOps.INSTANCE),
+                        SnbtGrammar.createParser(JavaOps.INSTANCE), ComponentSerialization.CODEC, INVALID_COMPONENT_EXCEPTION
                 ).parseForCommands(stringReader);
-//?} elif >=1.20.6 {
+*///?} elif >=1.20.6 {
                 /*return ParserUtils.parseJson(this.holderLookupProvider, stringReader, ComponentSerialization.CODEC);
 *///?} elif >=1.20.4 {
                 /*return ParserUtils.parseJson(stringReader, ComponentSerialization.CODEC);
