@@ -14,6 +14,8 @@ import org.spongepowered.asm.mixin.injection.At;
 import java.util.List;
 
 //? if >=26.1 {
+import java.util.function.BiConsumer;
+import java.util.function.Function;
 import net.minecraft.client.multiplayer.chat.GuiMessage;
 //?} else {
 /*import net.minecraft.client.GuiMessage;
@@ -132,9 +134,6 @@ public abstract class ChatComponentMixinForAnimation {
     }
 
 //? if >=26.1 {
-    @Unique
-    private static final ThreadLocal<ChatComponent.ChatGraphicsAccess> chatTools$CURRENT_GRAPHICS = new ThreadLocal<>();
-
     @WrapOperation(
             method = "extractRenderState(Lnet/minecraft/client/gui/components/ChatComponent$ChatGraphicsAccess;IILnet/minecraft/client/gui/components/ChatComponent$DisplayMode;)V",
             at = @At(
@@ -151,45 +150,12 @@ public abstract class ChatComponentMixinForAnimation {
         if (!ConfigUtils.CHAT_TOOLS_ENABLED || !ConfigUtils.CHAT_ANIMATION_ENABLED) {
             return original.call(self, alphaCalculator, lineConsumer);
         }
-        chatTools$CURRENT_GRAPHICS.set(graphics);
-        try {
-            return original.call(self, alphaCalculator, lineConsumer);
-        } finally {
-            chatTools$CURRENT_GRAPHICS.remove();
-        }
-    }
-
-    @WrapOperation(
-            method = "forEachLine(Lnet/minecraft/client/gui/components/ChatComponent$AlphaCalculator;Lnet/minecraft/client/gui/components/ChatComponent$LineConsumer;)I",
-            at = @At(
-                    value = "INVOKE",
-                    target = "Lnet/minecraft/client/gui/components/ChatComponent$LineConsumer;accept(Lnet/minecraft/client/multiplayer/chat/GuiMessage$Line;IF)V"
-            )
-    )
-    private void chatTools$wrapLineConsumerAccept(
-            @Coerce Object consumer,
-            GuiMessage.Line line,
-            int lineIndex,
-            float alpha,
-            Operation<Void> original) {
-        ChatComponent.ChatGraphicsAccess graphics = chatTools$CURRENT_GRAPHICS.get();
-        if (graphics == null) {
-            original.call(consumer, line, lineIndex, alpha);
-            return;
-        }
-        float[] off = ChatAnimationProxy.offsetFor(line, this.trimmedMessages, chatTools$entryHeight());
-        if (off == null) {
-            original.call(consumer, line, lineIndex, alpha);
-            return;
-        }
-        float dx = off[0];
-        float dy = off[1];
-        graphics.updatePose(p -> p.translate(dx, dy));
-        try {
-            original.call(consumer, line, lineIndex, alpha);
-        } finally {
-            graphics.updatePose(p -> p.translate(-dx, -dy));
-        }
+        // Other mods may replace the loop in forEachLine but still call the supplied consumer.
+        final double entryHeight = chatTools$entryHeight();
+        Function<Object, float[]> offsetQuery = line -> ChatAnimationProxy.offsetFor(line, this.trimmedMessages, entryHeight);
+        BiConsumer<Float, Float> poseTranslate = (dx, dy) -> graphics.updatePose(p -> p.translate(dx, dy));
+        return original.call(self, alphaCalculator,
+                ChatAnimationProxy.decorate(lineConsumer, offsetQuery, poseTranslate));
     }
 //?} elif >=1.21.11 {
     /*// 1.21.11: same LineConsumer shape as 26.1+, only the outer is render(...).
